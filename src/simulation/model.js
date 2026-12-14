@@ -35,8 +35,11 @@ export function experimentState({
     stage,
     reefAsset,
     turbidity: clamp(nutrients / 2 * weeks / 12, 0, 1),
-    title: stage === 'mortality' ? 'Korallensterben möglich' : stage === 'bleaching' ? 'Korallenbleiche wahrscheinlich' : stage === 'stress' ? 'Hitzestress baut sich auf' : 'Ohne aufgestauten Hitzestress',
-    description: stage === 'mortality' ? 'Ab 8 °C-Wochen sind verbreitete Bleiche und das Absterben hitzeempfindlicher Korallen wahrscheinlich. Das sichtbare geschädigte Riff ist ein mögliches Schadensbild.' : stage === 'bleaching' ? 'Ab 4 °C-Wochen ist erhebliche Korallenbleiche zu erwarten. Korallen können sich erholen, wenn der Stress rechtzeitig nachlässt.' : stage === 'stress' ? 'Dauer und Stärke der Überwärmung wirken zusammen. Die Belastung sammelt sich über die Wochen an.' : 'In diesem Versuch ist noch keine anrechenbare Hitzebelastung aufgestaut. Das sagt nichts über andere örtliche Risiken aus.'
+    title: stage === 'mortality' ? 'Korallensterben möglich' : stage === 'bleaching' ? 'Risiko für Korallenbleiche' : stage === 'stress' ? 'Hitzestress baut sich auf' : 'Ohne aufgestauten Hitzestress',
+    description: dhw >= 20 ? 'Ab 20 °C-Wochen ist ein nahezu vollständiges Absterben der Korallen wahrscheinlich. Das ist eine regionale Risikoeinschätzung, keine Zählung am Riff.' :
+      dhw >= 16 ? 'Ab 16 °C-Wochen besteht das Risiko, dass mehr als die Hälfte der Korallen über mehrere Arten hinweg abstirbt.' :
+      dhw > 12 ? 'Bei mehr als 12 °C-Wochen ist mit dem Absterben von Korallen mehrerer Arten zu rechnen.' :
+      stage === 'mortality' ? 'Ab 8 °C-Wochen sind verbreitete Bleiche und das Absterben hitzeempfindlicher Korallen wahrscheinlich. Das sichtbare geschädigte Riff ist ein mögliches Schadensbild.' : stage === 'bleaching' ? 'Ab 4 °C-Wochen besteht ein Risiko für Korallenbleiche. Korallen können sich erholen, wenn der Stress rechtzeitig nachlässt.' : stage === 'stress' ? 'Dauer und Stärke der Überwärmung wirken zusammen. Die Belastung sammelt sich über die Wochen an.' : 'In diesem Versuch ist noch keine anrechenbare Hitzebelastung aufgestaut. Das sagt nichts über andere örtliche Risiken aus.'
   };
 }
 export function responseForArticle(id, experiment) {

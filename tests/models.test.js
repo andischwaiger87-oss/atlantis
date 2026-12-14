@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { ARTICLES } from '../src/data/expedition.js';
-import { LANDMARKS, landmarkLayout, SURFACE_IDS } from '../src/simulation/landmarks.js';
+import { LANDMARKS, encounterPosition, landmarkLayout, SURFACE_IDS } from '../src/simulation/landmarks.js';
 import { MODEL_IDS, createLandmarkModel } from '../src/components/LandmarkModels.js';
 import { experimentState } from '../src/simulation/model.js';
 test('every field note has a finite, animated geometry model', () => {
@@ -114,7 +114,7 @@ test('desktop horizon discoveries stay clear of adjacent models and their labels
       const entries = ids.map(id => LANDMARKS.find(a => a.id === id));
       let encounters = 0;
       for (let step = -100; step <= 100; step++) {
-        const [a, b] = entries.map(entry => landmarkLayout(entry, step / 100, width));
+        const [a, b] = entries.map(entry => landmarkLayout(entry, step / 100, width, height));
         if (!a.visible || !b.visible) continue;
         encounters++;
         const horizontalGap = Math.abs(a.x - b.x) * width / 100;
@@ -125,6 +125,16 @@ test('desktop horizon discoveries stay clear of adjacent models and their labels
           `${ids.join(' / ')} at ${width}×${height}, travel ${step / 100}`);
       }
       assert.ok(encounters > 0, 'the overlap check must exercise a shared encounter');
+    }
+  }
+});
+
+test('direct travel reveals every chosen model and the horizon starts clear', () => {
+  for (const [width, height] of [[320,640],[390,780],[768,1024],[1280,720],[1920,1080]]) {
+    for (const item of LANDMARKS) {
+      const target = encounterPosition(item, width);
+      assert.equal(landmarkLayout(item,0,width,height).visible,item.surface);
+      assert.ok(landmarkLayout(item,target,width,height).opacity > .95,item.id);
     }
   }
 });

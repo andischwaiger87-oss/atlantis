@@ -48,7 +48,7 @@ export default function App() {
           id: 'horizon'
         });
       }}>ATLANTIS<small className="brand-version">v.2</small></a><nav aria-label="Hauptnavigation">{[['expedition', 'Expedition', <Compass size={16} />], ['knowledge', 'Wissen', <BookOpen size={16} />], ['climate', 'Klimalabor', <SlidersHorizontal size={16} />]].map(([id, label, icon]) => <button key={id} className={view === id ? 'active' : ''} aria-current={view === id ? 'page' : undefined} onClick={() => changeView(id)}>{icon}<span>{label}</span></button>)}</nav><button className="about-button" aria-label="Quellen und Methodik" onClick={() => setMethod(true)}><Info size={18} /></button></header>
- <main id="main" tabIndex={-1}><div hidden={view !== 'expedition'}><ImmersiveExpedition experiment={experiment} setExperiment={setExperiment} onOpen={openArticle} onMethod={() => setMethod(true)} blocked={view !== 'expedition' || !!articleId || method} destination={destination} onGlobal={() => changeView('climate')} /></div>{view === 'knowledge' && <KnowledgeView read={read} onOpen={openArticle} onMethod={() => setMethod(true)} />} {view === 'climate' && <><section className="lab-intro page-content"><span className="eyebrow">DEIN EXPERIMENT</span><h1>Eine Veränderung.<br />Viele Folgen.</h1><p>Was passiert, wenn ein Riff wochenlang unter Wärme leidet? Verändere Temperatur, Dauer und Nährstoffeintrag direkt in der Expedition.</p><button className="primary-button" onClick={() => {
+ <main id="main" tabIndex={-1}><div hidden={view !== 'expedition'}><ImmersiveExpedition read={read} experiment={experiment} setExperiment={setExperiment} onOpen={openArticle} onMethod={() => setMethod(true)} blocked={view !== 'expedition' || !!articleId || method} destination={destination} onGlobal={() => changeView('climate')} /></div>{view === 'knowledge' && <KnowledgeView read={read} onOpen={openArticle} onMethod={() => setMethod(true)} />} {view === 'climate' && <><section className="lab-intro page-content"><span className="eyebrow">DEIN EXPERIMENT</span><h1>Eine Veränderung.<br />Viele Folgen.</h1><p>Was passiert, wenn ein Riff wochenlang unter Wärme leidet? Verändere Temperatur, Dauer und Nährstoffeintrag direkt in der Expedition.</p><button className="primary-button" onClick={() => {
             changeView('expedition');
             setDestination({
               id: 'sunlight',
@@ -68,7 +68,7 @@ export default function App() {
       setArticleId(null);
       changeView('expedition');
       setDestination({
-        id
+        id, model: selected.id
       });
     }} />}{method && <MethodDialog onClose={() => setMethod(false)} />}</div>;
 }

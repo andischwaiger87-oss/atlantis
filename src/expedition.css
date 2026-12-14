@@ -58,3 +58,60 @@
 .remake .brand{gap:0}
 @media(max-width:749px){.remake .brand .brand-version{font-size:8px;margin-left:4px}.model-hit:not(.surface-hit) span{font-size:10px;max-width:145px}.remake .topbar{gap:3px}.remake .topbar nav button{padding-inline:6px}}
 .landmark.model-hit,.landmark.model-hit:hover{background:transparent}
+
+/* Expedition */
+.immersive .topbar{background:linear-gradient(#04111dc4,transparent)}
+.immersive .topbar nav{background:#061a2466;backdrop-filter:blur(16px);border-radius:40px}
+.immersive .topbar nav button.active{background:#b4ffed20;color:#d4fff4}
+.expedition-title{text-shadow:0 2px 18px #01162788}
+.model-hit span{background:#021724aa;color:#e3faf7}
+.model-hit span svg,.atlas-map summary small{color:#92efda}
+.model-hit:hover span,.model-hit:focus-visible span{background:#123d47;color:white}
+.experiment-sheet{touch-action:pan-y;overscroll-behavior:contain}
+.experiment-sheet .sheet-top{position:sticky;top:0;background:#0b2028;z-index:2}
+.atlas-map h3{margin-top:24px;font-size:15px}
+.atlas-map details{border-bottom:1px solid #bee5e322;margin:0}
+.atlas-map summary{cursor:pointer;min-height:44px;padding:12px 0;font-size:14px}
+.atlas-map summary small{float:right;font-variant-numeric:tabular-nums}
+.atlas-map details button{display:block;width:100%;text-align:left;background:none;border:0;color:#dafffa;min-height:44px;padding-left:18px}
+.atlas-map details button:first-of-type{color:#9bc6c9}
+.atlas-map details button:hover,.reef-outlook button:hover,.reef-outlook button[aria-pressed=true]{background:#98ffde14}
+.lab-presets{display:flex;flex-wrap:wrap;gap:6px}
+.lab-presets button{border:1px solid #87e3cb42;border-radius:22px;padding:10px;color:#b5f6e5;background:transparent;font-size:12px}
+.lab-presets button:hover{background:#1b424c}
+.reef-outlook{font-size:13px;margin:20px 0;color:#bceee4}
+.reef-outlook button{display:grid;grid-template-columns:78px 1fr 94px;align-items:center;text-align:left;width:100%;gap:8px;min-height:44px;border:0;background:transparent;color:inherit;font-size:12px}
+.reef-outlook button span:last-child{text-align:right}
+.reef-outlook i,.reef-outlook b{display:block;height:6px;border-radius:8px;background:#224852}
+.reef-outlook b{background:#91ebd7}
+@media(min-width:750px){
+ .expedition-title{top:max(82px,11%);max-width:38vw}
+ .expedition-title h1{font-size:clamp(29px,min(4vw,5.4vh),60px);margin:6px 0}
+ .expedition-title p{margin:0;color:#d3e6e9}
+ .departure{top:57%;width:76%;justify-content:space-between;pointer-events:none}
+ .departure button{pointer-events:auto;background:#061b2466;border:1px solid #c5fffa44;padding:13px 20px;border-radius:30px;font-size:14px}
+ .departure button:hover{background:#15444e}
+ .depth-control input,.climate-timeline input{cursor:pointer}
+ .climate-dock{bottom:4vh}
+ .climate-dock-heading button,.model-hit span{font-size:12px}
+ .experiment-caption,.climate-dock-heading>span{font-size:11px}
+}
+@media(min-width:750px) and (max-height:850px){
+ .expedition-title p,.expedition-title .eyebrow{display:none}
+ .expedition-title{top:11%}
+ .departure{top:60%;width:80%}
+ .departure button{padding:10px;font-size:12px}
+}
+@media(max-width:749px){
+ .immersive .topbar nav{background:none}
+ .mobile-climate-entry{background:linear-gradient(100deg,#12343d88,#0c283355);border-radius:16px;border:1px solid #9de7de22;padding:0 15px}
+ .surface-hit span{max-width:30vw}
+}
+
+.map-zone{display:grid;grid-template-columns:1fr auto;border-top:1px solid #bee5e322}
+.map-zone button{font-size:14px;color:#dcf4f3;min-height:48px;text-align:left;background:none;border:0;padding:7px 5px}
+.map-zone small{display:block;color:#a6c5cc;font-size:11px;margin-top:3px}
+.map-zone button[aria-expanded]{min-width:68px;text-align:center;color:#aadacc}
+.map-zone button[aria-current],.map-zone button:hover{color:#92ffdb;background:#77ead710}
+.map-zone button:nth-child(n+3){grid-column:1/-1;color:#afe6df;font-size:13px;padding-left:22px}
+.reef-outlook summary{cursor:pointer;padding:10px 0}

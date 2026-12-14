@@ -165,11 +165,25 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){vec2 uv=vUv;float h=.5-uTravel*.94;float deep=clamp(-uTravel/4.,0.,1.);float orbit=smoothstep(1.3,4.6,uTravel);
 vec3 sky=mix(vec3(.17,.32,.39),vec3(.055,.115,.18),uv.y);sky=mix(sky,vec3(.008,.014,.038),orbit);
 float glow=exp(-abs(uv.y-h)*8.);sky+=vec3(.32,.31,.23)*glow*(1.-orbit)*.55;
-vec2 grid=uv*uSize*.21;vec2 cell=floor(grid+vec2(0.,uTravel*55.));float star=step(.996,hash(cell))*pow(max(0.,1.-length(fract(grid+vec2(0.,uTravel*55.))-.5)*2.),5.);sky+=star*orbit*(.65+.15*sin(uTime*.65+hash(cell)*6.28));float haze=exp(-pow((uv.y-.58-uv.x*.18)*5.,2.));sky+=vec3(.025,.035,.06)*haze*orbit;
+vec2 grid=uv*uSize*.21;vec2 cell=floor(grid+vec2(0.,uTravel*55.));float star=step(.996,hash(cell))*pow(max(0.,1.-length(fract(grid+vec2(0.,uTravel*55.))-.5)*2.),5.);sky+=star*orbit*(.65+.15*sin(uTime*.65+hash(cell)*6.28));float haze=exp(-pow(abs(uv.y-.58-uv.x*.18)*5.,2.));sky+=vec3(.025,.035,.06)*haze*orbit;
 float below=1.-smoothstep(h-.008,h+.008,uv.y);vec3 ocean=mix(vec3(.035,.19,.23),vec3(.005,.025,.052),deep);ocean*=.6+.4*uv.y;
 float ray=pow(max(0.,sin(uv.x*18.+uv.y*3.+sin(uTime*.17)*.3)),14.);ocean+=vec3(.15,.35,.31)*ray*.13*(1.-deep)*uv.y;
 float waves=sin((uv.y-h)*210.+sin(uv.x*22.+uTime*.2)*2.+uTime*.5);float surface=exp(-abs(uv.y-h)*36.);ocean+=vec3(.2,.32,.33)*surface*(.18+.12*waves);
 float local=(1.-smoothstep(-.15,0.,uTravel))*(1.-smoothstep(1.2,2.7,-uTravel));ocean=mix(ocean,vec3(.13,.19,.105)*(.7+.3*uv.y),uTurbidity*.76*local);
+// Low sun and a broken reflection on the moving waterline.
+vec2 light=vec2((uv.x-.646)*uSize.x/uSize.y,uv.y-h-.058);
+float radius=length(light);
+vec3 gold=vec3(1.,.61,.32);
+sky+=gold*(.27*exp(-radius*5.)+.45*exp(-radius*26.)+.85*(1.-smoothstep(.021,.023,radius)));
+sky+=vec3(.18,.078,.045)*glow;
+float depth=max(0.,h-uv.y);
+float ripple=sin(depth*380.+uTime*1.1+sin(uv.x*83.+uTime*.43)*1.6);
+float glitter=exp(-abs(light.x+.024*ripple)*18.)*exp(-depth*21.);
+ocean+=gold*glitter*(.25+.28*ripple);
+float shaft=sin((uv.x-.646)/(1.46-uv.y)*43.+sin(uTime*.21+uv.y));
+ocean+=vec3(.012,.19,.22)*(.48+.25*shaft+.18*waves*surface)*exp(-depth*1.45)*(1.-deep)*(1.-uTurbidity);
+float veil=uv.y-.64-.14*sin(uv.x*5.+uTime*.045)-.05*sin(uv.x*11.+uTime*.07);
+sky+=vec3(.042,.21,.19)*exp(-abs(veil)*9.)*orbit*(.5+.25*sin(uv.x*65.+uTime*.13));
 vec3 color=mix(sky,ocean,below);
 for(int layer=0;layer<3;layer++){float l=float(layer);vec2 field=uv*vec2(uSize.x/uSize.y,1.)*(18.+l*14.);field.y+=uTravel*(7.+l*4.)+uTime*(.13+l*.06);field.x+=sin(uTime*.18+l)*.30+uTime*.025;vec2 cell=floor(field);vec2 offset=vec2(hash(cell+l),hash(cell+31.+l))*.7+.15;float d=length(fract(field)-offset);float point=(1.-smoothstep(.012,.085,d))*step(.90,hash(cell+71.+l));color+=mix(vec3(.36,.52,.68),vec3(.37,.65,.62),below)*point*(.15+l*.04);}
 float vignette=1.-length((uv-.5)*vec2(.65,.8))*.55;color*=vignette;gl_FragColor=vec4(color,1.);}`;
@@ -290,7 +304,7 @@ export default function WorldRenderer({
       objectCamera.bottom = -height / 2;
       objectCamera.updateProjectionMatrix();
       shader.uniforms.uSize.value.set(width, height);
-      const size = width < 750 ? Math.min(.34, width / 1200) : 1;
+      const size = width < 750 ? Math.min(.34, width / 1200) : Math.min(.78, width / height * .52);
       vehicles.submarine.scale.setScalar(size);
       vehicles.rocket.scale.setScalar(size * .76);
     };
@@ -316,7 +330,7 @@ export default function WorldRenderer({
       vehicles.submarine.visible = u <= .03;
       vehicles.rocket.visible = u > .03;
       const active = vehicles.submarine.visible ? vehicles.submarine : vehicles.rocket;
-      active.position.y = (width < 750 ? -1.05 : -.6) + (reduce ? 0 : Math.sin(t * .8) * .045);
+      active.position.y = (width < 750 ? -1.05 : -.78) + (reduce ? 0 : Math.sin(t * .8) * .045);
       active.rotation.z = (u <= .03 ? -.03 : -.07) + velocityRef.current * (u <= .03 ? .13 : .08);
       active.rotation.y = -.35 + (reduce ? 0 : Math.sin(t * .25) * .045);
       for (const p of vehicles.propellers) p.rotation.x = t * (paused ? 1 : 15);
@@ -336,14 +350,14 @@ export default function WorldRenderer({
         model,
         holder
       } of objects) {
-        const layout = landmarkLayout(a, u, width);
+        const layout = landmarkLayout(a, u, width, height);
         holder.visible = layout.visible;
         if (!holder.visible) continue;
         const pixels = layout.pixels;
         holder.scale.setScalar(pixels);
         holder.position.set((layout.x / 100 - .5) * width, (.5 - layout.y / 100) * height, 0);
         model.update(t, state);
-        const fade = width < 750 ? layout.opacity : THREE.MathUtils.clamp((.52 - Math.abs(a.travel - u)) * 5, 0, 1);
+        const fade = layout.opacity;
         for (const material of model.materials) {
           if (material.userData.baseOpacity === undefined) {
             material.userData.baseOpacity = material.opacity;
